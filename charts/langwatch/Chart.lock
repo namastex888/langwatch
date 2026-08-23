@@ -1,0 +1,12 @@
+dependencies:
+- name: prometheus
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 25.27.0
+- name: clickhouse-serverless
+  repository: file://../clickhouse-serverless
+  version: 0.2.0
+- name: langwatch-gateway
+  repository: file://../gateway
+  version: 3.5.0
+digest: sha256:8b12e4ae1d55d312f9cba6dd5bf6b25d0e305058c735de7f5ad9ab481d2ef763
+generated: "2026-06-29T15:46:32.725812287Z"
