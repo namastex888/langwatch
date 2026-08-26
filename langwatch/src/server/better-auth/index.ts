@@ -388,8 +388,8 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: 60 * 60,
     /**
      * Wires BetterAuth's /request-password-reset endpoint to our existing
-     * transactional mailer (SendGrid / SES via `sendEmail`). Without this the
-     * endpoint returns RESET_PASSWORD_DISABLED. We ignore BetterAuth's default
+     * transactional mailer (SendGrid / SES / SMTP via `sendEmail`). Without
+     * this the endpoint returns RESET_PASSWORD_DISABLED. We ignore BetterAuth's default
      * `url` and build the link off BASE_HOST + the issued token so it lands on
      * our own /auth/reset-password page. BetterAuth only enables (and the
      * cloud-mode `hooks.before` gate only allows) this in email mode, so the

@@ -4,8 +4,10 @@ import {
   SendRawEmailCommand,
 } from "@aws-sdk/client-ses";
 import sgMail from "@sendgrid/mail";
+import nodemailer from "nodemailer";
 import { env } from "../../env.mjs";
 import { createLogger } from "../../utils/logger/server";
+import { hasEmailProviderConfig, hasSmtpConfig } from "./emailProviderConfig";
 
 const logger = createLogger("langwatch:mailer:emailSender");
 
@@ -37,7 +39,7 @@ const extractHostname = (baseHost: string): string => {
 };
 
 export const sendEmail = async (content: EmailContent) => {
-  if (!env.SENDGRID_API_KEY && !(env.USE_AWS_SES && env.AWS_REGION)) {
+  if (!hasEmailProviderConfig()) {
     logger.error("No email sending method available. Skipping email sending.");
     throw new Error(
       "No email sending method available. Skipping email sending.",
@@ -59,8 +61,32 @@ export const sendEmail = async (content: EmailContent) => {
 
   if (env.USE_AWS_SES && env.AWS_REGION) {
     return await sendWithSES(content, defaultFrom);
+  } else if (hasSmtpConfig()) {
+    return await sendWithSmtp(content, defaultFrom);
   } else if (env.SENDGRID_API_KEY) {
     return await sendWithSendGrid(content, defaultFrom);
+  }
+};
+
+const sendWithSmtp = async (content: EmailContent, defaultFrom: string) => {
+  const transport = nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
+  });
+
+  try {
+    return await transport.sendMail({
+      to: content.to,
+      from: content.from ?? defaultFrom,
+      subject: content.subject,
+      html: content.html,
+      attachments: content.attachments,
+    });
+  } catch (error) {
+    logger.error({ error }, "Error sending email with SMTP");
+    throw error;
   }
 };
 

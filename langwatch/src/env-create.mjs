@@ -115,6 +115,11 @@ export function createEnvConfig() {
       AZURE_OPENAI_KEY: z.string().optional(),
       OPENAI_API_KEY: z.string().optional(),
       SENDGRID_API_KEY: z.string().optional(),
+      SMTP_HOST: z.string().optional(),
+      SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+      SMTP_SECURE: z.boolean().optional(),
+      SMTP_USER: z.string().optional(),
+      SMTP_PASSWORD: z.string().optional(),
       LANGWATCH_NLP_SERVICE: z.string().optional(),
       LANGEVALS_ENDPOINT: z.string().optional(),
       // S3 staging for outbound langevals POSTs is opt-in: only relevant
@@ -304,6 +309,13 @@ export function createEnvConfig() {
       AZURE_OPENAI_KEY: process.env.AZURE_OPENAI_KEY,
       OPENAI_API_KEY: process.env.OPENAI_API_KEY,
       SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+      SMTP_HOST: process.env.SMTP_HOST,
+      SMTP_PORT: process.env.SMTP_PORT,
+      SMTP_SECURE:
+        process.env.SMTP_SECURE === "1" ||
+        process.env.SMTP_SECURE?.toLowerCase() === "true",
+      SMTP_USER: process.env.SMTP_USER,
+      SMTP_PASSWORD: process.env.SMTP_PASSWORD,
       LANGWATCH_NLP_SERVICE: process.env.LANGWATCH_NLP_SERVICE,
       LANGEVALS_ENDPOINT: process.env.LANGEVALS_ENDPOINT,
       LANGEVALS_STAGING_THRESHOLD_BYTES: process.env.LANGEVALS_STAGING_THRESHOLD_BYTES,

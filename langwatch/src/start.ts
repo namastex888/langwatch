@@ -71,6 +71,7 @@ import { getApp } from "./server/app-layer/app";
 import { initializeWebApp } from "./server/app-layer/presets";
 import { getWorkerMetricsPort } from "./server/background/config";
 import { buildStorageConnectSrc } from "./server/buildStorageConnectSrc";
+import { copyFetchResponseHeaders } from "./server/http/copyFetchResponseHeaders";
 import { shutdownPostHog } from "./server/posthog";
 import { verifyRedisReady } from "./server/redis";
 import { serveStaticOrFallback } from "./server/static-handler";
@@ -409,13 +410,13 @@ async function routeThroughHono(
     const text = await honoRes.text();
     if (text === "404 Not Found") return false;
     res.statusCode = 404;
-    honoRes.headers.forEach((v, k) => res.setHeader(k, v));
+    copyFetchResponseHeaders(honoRes.headers, res);
     res.end(text);
     return true;
   }
 
   res.statusCode = honoRes.status;
-  honoRes.headers.forEach((v, k) => res.setHeader(k, v));
+  copyFetchResponseHeaders(honoRes.headers, res);
 
   if (honoRes.body) {
     const reader = honoRes.body.getReader();

@@ -32,7 +32,7 @@ export const ORGANIZATION_TO_TEAM_ROLE_MAP: Record<
   [OrganizationUserRole.EXTERNAL]: TeamUserRole.VIEWER,
 } as const;
 
-import { env } from "~/env.mjs";
+import { hasEmailProviderConfig } from "../mailer/emailProviderConfig";
 import {
   isViewOnlyCustomRole,
   type ILicenseEnforcementRepository,
@@ -330,7 +330,7 @@ export class InviteService {
     organization: Organization;
     inviteCode: string;
   }): Promise<{ emailNotSent: boolean }> {
-    if (!env.SENDGRID_API_KEY) {
+    if (!hasEmailProviderConfig()) {
       return { emailNotSent: true };
     }
     try {
