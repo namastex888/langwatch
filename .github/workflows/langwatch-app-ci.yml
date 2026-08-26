@@ -57,6 +57,7 @@ jobs:
     outputs:
       relevant: ${{ steps.detect.outputs.relevant }}
       feature-parity: ${{ steps.detect.outputs.feature-parity }}
+      postgres-deployment: ${{ steps.detect.outputs.postgres-deployment }}
       # Draft PRs get the fast, cheap signal only: lint, ast-grep, typecheck,
       # feature-parity. The 10 test shards and the build are the runner budget,
       # and on a draft they mostly re-run against work in progress.
@@ -178,6 +179,18 @@ jobs:
               - 'services/langevals/**'
               - 'dev/scripts/**'
               - '.github/scripts/**'
+              - '.github/workflows/langwatch-app-ci.yml'
+            # PostgreSQL deployment hardening is shell/configuration behavior,
+            # not a Vitest suite. Keep its Bats gate independently reachable
+            # when only deployment files change.
+            postgres-deployment:
+              - '.gitignore'
+              - 'infra/compose.yml'
+              - 'infra/postgres/**'
+              - 'platform/app/scripts/__tests__/postgres-deployment.integration.bats'
+              - 'platform/app/scripts/__tests__/fixtures/fake-postgres-docker.sh'
+              - 'specs/deployment/postgresql-operations.feature'
+              - 'package.json'
               - '.github/workflows/langwatch-app-ci.yml'
 
   typecheck:
@@ -1128,12 +1141,28 @@ jobs:
           echo "PASS: canary failed as expected and failures were extracted"
           cat platform/app/test-failures.txt
 
+  postgres-deployment:
+    needs: changes
+    if: needs.changes.outputs.postgres-deployment == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 10.24.0
+
+      - name: Run PostgreSQL deployment tests
+        run: pnpm test:postgres-deployment
+
   langwatch-app-complete:
-    needs: [changes, typecheck, test-unit, test-integration, lint, ast-grep, feature-parity, openapi-completeness, build, ci-scripts-test, ci-self-test]
+    needs: [changes, typecheck, test-unit, test-integration, lint, ast-grep, feature-parity, openapi-completeness, build, ci-scripts-test, ci-self-test, postgres-deployment]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: re-actors/alls-green@05ac9388f0aebcb5727afa17fcccfecd6f8ec5fe # v1.2.2
         with:
           jobs: ${{ toJSON(needs) }}
-          allowed-skips: typecheck, test-unit, test-integration, lint, ast-grep, feature-parity, openapi-completeness, build, ci-scripts-test, ci-self-test
+          allowed-skips: typecheck, test-unit, test-integration, lint, ast-grep, feature-parity, openapi-completeness, build, ci-scripts-test, ci-self-test, postgres-deployment

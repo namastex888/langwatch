@@ -39,6 +39,10 @@ langwatch_server/
 # Misc
 .local
 
+# PostgreSQL logical backups default here. Dumps can contain customer data and
+# credentials, so the repository-root destination must never be trackable.
+/backups/postgres/
+
 # # CLI Testing files
 prompts-lock.json
 prompts.json

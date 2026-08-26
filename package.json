@@ -71,6 +71,7 @@
     "test": "pnpm -r --filter \"./packages/*\" test",
     "test:unit": "pnpm --filter @langwatch/web test:unit",
     "test:integration": "pnpm --filter @langwatch/web test:integration",
+    "test:postgres-deployment": "pnpm dlx bats@1.13.0 platform/app/scripts/__tests__/postgres-deployment.integration.bats",
     "test:e2e": "pnpm --filter @langwatch/web test:e2e",
     "test:cli": "pnpm --filter @langwatch/server-cli test",
     "test:sdk": "pnpm --filter langwatch test",

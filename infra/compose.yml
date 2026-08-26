@@ -3,7 +3,7 @@ services:
     image: langwatch/langwatch:latest
     environment:
       SKIP_ENV_VALIDATION: true
-      DATABASE_URL: postgresql://prisma:prisma@postgres:5432/mydb?schema=mydb
+      DATABASE_URL: "postgresql://prisma:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the deployment .env}@postgres:5432/mydb?schema=mydb"
       CLICKHOUSE_URL: http://default:langwatch@clickhouse:8123/langwatch
       # This compose stack runs a plain ClickHouse with no backups, so
       # system.backup_log does not exist here. Backup-status collection is on by
@@ -36,7 +36,7 @@ services:
     working_dir: /app/platform/app
     environment:
       SKIP_ENV_VALIDATION: true
-      DATABASE_URL: postgresql://prisma:prisma@postgres:5432/mydb?schema=mydb
+      DATABASE_URL: "postgresql://prisma:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the deployment .env}@postgres:5432/mydb?schema=mydb"
       CLICKHOUSE_URL: http://default:langwatch@clickhouse:8123/langwatch
       # This compose stack runs a plain ClickHouse with no backups, so
       # system.backup_log does not exist here. Backup-status collection is on by
@@ -85,14 +85,14 @@ services:
       - DISABLE_EVALUATORS_PRELOAD=true
 
   postgres:
-    image: postgres:16
+    image: postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6986f471b3dd3d5
     restart: always
     environment:
       POSTGRES_DB: mydb
       POSTGRES_USER: prisma
-      POSTGRES_PASSWORD: prisma
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the deployment .env}"
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:

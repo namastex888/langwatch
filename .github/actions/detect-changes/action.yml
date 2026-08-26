@@ -65,6 +65,9 @@ outputs:
   ingest:
     description: "'true' if the app's HTTP ingest spine changed, or if the event is neither a PR nor a diff-mode push. Used by sdk-javascript-ci's e2e job, which drives real SDK telemetry at a running server and is therefore the only check that sees those routes answer over a socket. Separate from `relevant` because the sibling `ci` job shares that filter and spends LLM budget."
     value: ${{ steps.filter.outputs.ingest || steps.force.outputs.ingest }}
+  postgres-deployment:
+    description: "'true' if PostgreSQL deployment paths changed, or if the event is neither a PR nor a diff-mode push."
+    value: ${{ steps.filter.outputs.postgres-deployment || steps.force.outputs.postgres-deployment }}
 
 runs:
   using: composite
@@ -91,3 +94,4 @@ runs:
         echo "feature-parity=true" >> "$GITHUB_OUTPUT"
         echo "lambda-image=true" >> "$GITHUB_OUTPUT"
         echo "ingest=true" >> "$GITHUB_OUTPUT"
+        echo "postgres-deployment=true" >> "$GITHUB_OUTPUT"
