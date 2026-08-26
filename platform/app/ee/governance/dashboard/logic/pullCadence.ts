@@ -59,6 +59,7 @@ export const MINUTE_INTERVALS = [5, 10, 15, 30] as const;
 export const PULL_ADAPTER_FOR_SOURCE: Partial<Record<SourceType, string>> = {
   copilot_studio: "copilot_studio",
   openai_compliance: "openai_compliance",
+  openai_admin: "openai_admin",
   claude_compliance: "claude_compliance",
   anthropic_admin: "anthropic_admin",
   databricks_genie: "databricks_genie",
@@ -74,6 +75,9 @@ export const PULL_ADAPTER_FOR_SOURCE: Partial<Record<SourceType, string>> = {
 export const PULL_SCHEDULE_DEFAULTS: Record<string, string> = {
   copilot_studio: "*/15 * * * *",
   openai_compliance: "*/15 * * * *",
+  // Hourly. The report is bucketed by day, so finer polling reads the same
+  // bucket over and over for nothing.
+  openai_admin: "0 * * * *",
   claude_compliance: "*/15 * * * *",
   anthropic_admin: "0 * * * *",
   databricks_genie: "*/15 * * * *",

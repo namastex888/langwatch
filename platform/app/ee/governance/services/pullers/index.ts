@@ -13,6 +13,7 @@ import { ClaudeComplianceReferencePuller } from "./claudeCompliance.puller";
 import { CopilotStudioReferencePuller } from "./copilotStudio.puller";
 import { DatabricksGeniePuller } from "./databricksGenie.puller";
 import { HttpPollingPullerAdapter } from "./httpPollingPullerAdapter";
+import { OpenAiAdminPuller } from "./openaiAdmin.puller";
 import { OpenAiComplianceReferencePuller } from "./openaiCompliance.puller";
 import { pullerAdapterRegistry } from "./pullerAdapter";
 import { S3PollingPullerAdapter } from "./s3PollingPullerAdapter";
@@ -27,6 +28,7 @@ export function registerBuiltInPullers(): void {
   pullerAdapterRegistry.register(new OpenAiComplianceReferencePuller());
   pullerAdapterRegistry.register(new ClaudeComplianceReferencePuller());
   pullerAdapterRegistry.register(new AnthropicAdminPuller());
+  pullerAdapterRegistry.register(new OpenAiAdminPuller());
   pullerAdapterRegistry.register(new DatabricksGeniePuller());
   registered = true;
 }
@@ -44,6 +46,11 @@ export {
   databricksGeniePullConfigSchema,
 } from "./databricksGenie.puller";
 export type { HttpPollingConfig } from "./httpPollingPullerAdapter";
+export {
+  OPENAI_ADMIN_ADAPTER_ID,
+  type OpenAiAdminPullConfig,
+  openaiAdminPullConfigSchema,
+} from "./openaiAdmin.puller";
 export { OPENAI_COMPLIANCE_PULL_CONFIG } from "./openaiCompliance.puller";
 export type {
   NormalizedPullEvent,
@@ -58,6 +65,7 @@ export {
   CopilotStudioReferencePuller,
   DatabricksGeniePuller,
   HttpPollingPullerAdapter,
+  OpenAiAdminPuller,
   OpenAiComplianceReferencePuller,
   pullerAdapterRegistry,
   S3PollingPullerAdapter,

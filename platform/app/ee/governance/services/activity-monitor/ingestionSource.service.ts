@@ -55,6 +55,7 @@ export type SourceType =
   | "workato"
   | "copilot_studio"
   | "openai_compliance"
+  | "openai_admin"
   | "claude_compliance"
   | "anthropic_admin"
   | "databricks_genie"
@@ -68,6 +69,7 @@ export const SUPPORTED_SOURCE_TYPES: readonly SourceType[] = [
   "workato",
   "copilot_studio",
   "openai_compliance",
+  "openai_admin",
   "claude_compliance",
   "anthropic_admin",
   "databricks_genie",
