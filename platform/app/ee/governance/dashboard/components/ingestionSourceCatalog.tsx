@@ -71,6 +71,14 @@ export interface SourceTypeOption {
    * push-mode exclusion the flag alone cannot. See ADR-088 Decision 8.
    */
   routesConversations?: boolean;
+  /**
+   * True when this type is superseded and must not be chosen for a new
+   * source. It stays in the list rather than being filtered out: the menu
+   * promises every supported type, and an admin who came looking for this
+   * vendor deserves to be told it was retired instead of finding nothing.
+   * Rendered inert the same way a plan-locked type is.
+   */
+  deprecated?: boolean;
 }
 
 // `satisfies` (not a type annotation) so each entry's `value` keeps its
@@ -121,8 +129,9 @@ export const SOURCE_TYPE_OPTIONS = [
     label: "OpenAI Enterprise Compliance",
     mode: "s3",
     blurb:
-      "Pulls compliance JSONL drops from an S3 bucket OpenAI writes to (Enterprise Compliance API).",
+      "Retired. It looked for compliance files in an S3 bucket OpenAI does not write to, and could never be saved. Use OpenAI Admin API (spend) instead.",
     icon: <OpenAI />,
+    deprecated: true,
   },
   {
     value: "openai_admin",
@@ -226,6 +235,16 @@ export function routesConversations(sourceType: SourceType): boolean {
 export interface GatedSourceTypeOption extends SourceTypeOption {
   /** Locked types render in the menu but cannot be picked. */
   locked: boolean;
+}
+
+/**
+ * Whether the menu must render this option inert. Two different reasons —
+ * the org's plan, and the type being retired — that the menu answers
+ * identically. Kept as one function so no surface can honour one and forget
+ * the other.
+ */
+export function isSourceTypeSelectable(option: GatedSourceTypeOption): boolean {
+  return !option.locked && option.deprecated !== true;
 }
 
 /**
